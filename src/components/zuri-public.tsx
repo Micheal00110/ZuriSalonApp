@@ -41,10 +41,19 @@ export function ServiceRows({ services }: { services: Service[] }) {
 }
 
 export async function Directory() {
-  const [salons, services] = await Promise.all([getSalons(), getServices()])
+  let salons: Awaited<ReturnType<typeof getSalons>> = []
+  let services: Awaited<ReturnType<typeof getServices>> = []
+  let directoryUnavailable = false
+  try {
+    ;[salons, services] = await Promise.all([getSalons(), getServices()])
+  } catch (error) {
+    console.error('Could not load the salon directory from Payload.', error)
+    directoryUnavailable = true
+  }
+
   return <section aria-labelledby="salon-directory" className="mt-5 rounded-[22px] border border-line bg-white p-4">
     <h2 id="salon-directory" className="text-lg font-semibold">Nairobi salon directory</h2>
-    {salons.length ? <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+    {directoryUnavailable ? <p className="mt-1 text-sm text-muted">The salon directory is temporarily unavailable. Please try again later.</p> : salons.length ? <ul className="mt-2 grid gap-3 sm:grid-cols-2">
       {salons.map((salon) => <li key={salon.id} className="rounded-2xl bg-canvas p-3">
         {salon.cover && <PortfolioPhoto image={salon.cover} fallback={salon.name} />}
         <Link href={`/salons/${salon.slug}`} className={`${inlineLink} my-2`}>{salon.name} <span aria-hidden="true">→</span></Link>
