@@ -1,0 +1,48 @@
+@font-face { font-family: 'Inter:Regular'; src: url('https://static.figma.com/font/Inter_1') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter:Medium'; src: url('https://static.figma.com/font/Inter_1') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Inter:Semi Bold'; src: url('https://static.figma.com/font/Inter_1') format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Inter:Bold'; src: url('https://static.figma.com/font/Inter_1') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Sans Math:Regular'; src: url('https://static.figma.com/font/NotoSansMath-Regular_1') format('woff2'); font-style: normal; font-weight: 400; }
+@font-face { font-family: 'Noto Sans Symbols2:Regular'; src: url('https://static.figma.com/font/NotoSansSymbols2-Regular_5') format('woff2'); font-style: normal; font-weight: 400; }
+@font-face { font-family: 'Noto Sans Symbols:Regular'; src: url('https://static.figma.com/font/NotoSansSymbols-VF_2') format('woff2'); font-style: normal; font-weight: 400; }
+@font-face { font-family: 'Noto Sans:Regular'; src: url('https://static.figma.com/font/NotoSans-VF_3') format('woff2'); font-style: normal; font-weight: 400; }
+
+@theme {
+  --color-canvas: #fbf8fa;
+  --color-ink: #251f26;
+  --color-muted: #6e626d;
+  --color-rose: #ad376c;
+  --color-line: #ede3e9;
+}
+
+@utility font-medium { font-family: 'Inter:Medium', system-ui, sans-serif; font-weight: 500; }
+@utility font-semibold { font-family: 'Inter:Semi Bold', system-ui, sans-serif; font-weight: 600; }
+@utility font-bold { font-family: 'Inter:Bold', system-ui, sans-serif; font-weight: 700; }
+@utility glass-rose { background-image: linear-gradient(168deg,#faabcc,#bf73ab 71.429%); }
+@utility glass-lilac { background-image: linear-gradient(155deg,#ffd1e3,#d6bde5 71.429%); }
+
+@layer base {
+  body { font-family: 'Inter:Regular', system-ui, sans-serif; background: var(--color-canvas); color: var(--color-ink); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
