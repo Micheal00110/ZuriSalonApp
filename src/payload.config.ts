@@ -1,5 +1,6 @@
 import path from 'path'
-import { buildFigmaConfig } from '@payloadcms/figma'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig } from 'payload'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
@@ -12,7 +13,18 @@ import { Users, Salons, Services, Stylists, Slots, Visits, Reviews, Waitlist } f
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export default buildFigmaConfig({
+const requiredEnv = (name: string) => {
+  const value = process.env[name]
+  if (!value) throw new Error(`${name} must be configured for the standalone Payload app.`)
+  return value
+}
+
+export default buildConfig({
+  secret: requiredEnv('PAYLOAD_SECRET'),
+  db: postgresAdapter({
+    pool: { connectionString: requiredEnv('DATABASE_URL') },
+    push: false,
+  }),
   admin: {
     user: Admins.slug,
     constrainWidth: true,
@@ -41,5 +53,4 @@ export default buildFigmaConfig({
     defaultLocale: 'en',
   },
   plugins: [mcpPlugin({})],
-  figma: {},
 })

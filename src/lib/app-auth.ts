@@ -17,9 +17,15 @@ export function createAppAuth(collection: 'users') {
     const result = await payload.login({ collection, data: { email, password }, overrideAccess: false })
     if (!result.token || !result.exp) throw new Error('No app session returned')
     const store = await cookies()
+    const previewFrame = process.env.NODE_ENV === 'development' && Boolean(
+      process.env.V0_RUNTIME_URL || process.env.V0_DEV_APP_URL || process.env.V0_BUILD_URL || process.env.V0_SANDBOX_URL,
+    )
     store.set(sessionCookie, result.token, {
-      httpOnly: true, secure: process.env.NODE_ENV === 'production' || process.env.FIGMA === '1',
-      sameSite: 'lax', path: '/', expires: new Date(result.exp * 1000),
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production' || previewFrame,
+      sameSite: previewFrame ? 'none' : 'lax',
+      path: '/',
+      expires: new Date(result.exp * 1000),
     })
   }
 

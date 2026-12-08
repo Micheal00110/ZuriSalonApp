@@ -6,16 +6,28 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
-const makePublicPreviewURL = (() => {
-  const publicURL = process.env.FIGMA_PUBLIC_URL
-  if (!publicURL) return undefined
-
+const previewURLs = [
+  process.env.V0_RUNTIME_URL,
+  process.env.V0_DEV_APP_URL,
+  process.env.V0_BUILD_URL,
+  process.env.V0_SANDBOX_URL,
+].flatMap((value) => {
+  if (!value) return []
   try {
-    return new URL(publicURL)
+    return [new URL(value)]
   } catch {
-    return undefined
+    return []
   }
-})()
+})
+const siteURL = process.env.NEXT_PUBLIC_SITE_URL ?? (
+  process.env.NODE_ENV === 'development'
+    ? previewURLs[0]?.origin ?? 'http://localhost:3000'
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : 'http://localhost:3000'
+)
 
 const nextConfig: NextConfig = {
   webpack: (webpackConfig) => {
@@ -31,48 +43,27 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
   },
   output: 'standalone',
-  images: {
-    loader: 'custom',
-    loaderFile: './figma-image-loader.ts',
-  },
+
   // Don't block publishing or preview deploys on errors if the emitted JS is valid
   typescript: {
     ignoreBuildErrors: true,
   },
-  // `next dev` serves the Make preview at a per-sandbox cross-origin host. Next
-  // blocks its dev resources (`/_next/*`, HMR WebSocket, internal endpoints)
-  // unless the origin is listed here, and a blocked HMR socket stalls Turbopack
-  // so the Payload `/admin` panel renders blank in the preview iframe.
-  // Dev-only - ignored by `next build`.
-  //
-  // Next.js compares the Origin hostname without its port for dev resources.
-  allowedDevOrigins: makePublicPreviewURL ? [makePublicPreviewURL.hostname] : [],
+  // The v0 preview iframe runs on an exact per-sandbox origin. Allow its host
+  // for dev assets and server actions without accepting wildcard origins.
+  allowedDevOrigins: previewURLs.map((url) => url.hostname),
   // Prerender source maps add ~100 MB per static build worker
   enablePrerenderSourceMaps: false,
   experimental: {
     // Caps static build workers (~250-380 MB each) to lower `next build` peak memory
     cpus: 2,
-    // Payload Admin uses Next Server Actions. In the Make preview proxy, the
-    // browser origin is the public sandbox host while `x-forwarded-host` points
-    // at the local dev server. Allow only that exact platform-provisioned host.
+    // The v0 preview proxy separates the browser origin from the local dev
+    // server host. Permit only the exact preview origins supplied at runtime.
     serverActions: {
-      allowedOrigins: makePublicPreviewURL ? [makePublicPreviewURL.host] : [],
+      allowedOrigins: previewURLs.map((url) => url.host),
     },
   },
   env: {
-    NEXT_PUBLIC_SITE_URL: process.env.FIGMA_PUBLIC_URL || 'http://localhost:3000',
-    // NOTE: Do not add FIGMA_OAUTH_CLIENT_SECRET, FIGMA_CONTENT_API_ACCESS_KEY,
-    // or any other credential here. Values placed in `env` are inlined into
-    // the JavaScript bundle by Next.js at build time and become readable by
-    // anyone who can load the app's client assets. Server-side code
-    // (payload.config.ts, route handlers, server components) can still read
-    // these values from `process.env.*` without declaring them here. Only
-    // public, non-secret values that explicitly need to be available in
-    // browser code should be added - and those should use the `NEXT_PUBLIC_*`
-    // naming convention.
-    FIGMA_CONTENT_API_CONTENT_SYSTEM_ID: process.env.FIGMA_CONTENT_API_CONTENT_SYSTEM_ID,
-    FIGMA_CONTENT_API_URL: process.env.FIGMA_CONTENT_API_URL,
-    FIGMA_OAUTH_CLIENT_ID: process.env.FIGMA_OAUTH_CLIENT_ID,
+    NEXT_PUBLIC_SITE_URL: siteURL,
   },
 }
 
