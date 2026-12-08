@@ -91,8 +91,8 @@ function Photo({ file, className, alt = '' }: { file: string; className: string;
 }
 
 function Action({ children, onClick, type = 'button', form, pale = false, arrow = '43495.svg' }: { children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'; form?: string; pale?: boolean; arrow?: string }) {
-  return <button type={type} form={form} onClick={onClick} className={`w-full rounded-[26px] p-[3px] text-[15px] font-semibold ${pale ? 'glass-lilac' : 'glass-rose'}`}>
-    <span className="flex min-h-[50px] items-center justify-center gap-[13px] rounded-[23px] border border-white/85 bg-white/30 px-4 py-2 hover:bg-white/45">{children}<Icon file={arrow} /></span>
+  return <button type={type} form={form} onClick={onClick} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose ${pale ? 'bg-[#f6eaf2] text-rose hover:bg-[#efdae8]' : 'bg-rose text-white hover:bg-[#8f2d59]'}`}>
+    {children}<Icon file={arrow} />
   </button>
 }
 
@@ -111,7 +111,7 @@ function Label({ title, children }: { title: string; children: ReactNode }) {
 
 function Tabs({ items, value, onChange }: { items: string[]; value: string; onChange: (item: string) => void }) {
   return <div className="flex flex-wrap gap-2">{items.map((item) =>
-    <button key={item} aria-pressed={item === value} className={`${pill} ${item === value ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-[#f0e4ec]'}`} onClick={() => onChange(item)}>{item}</button>)}</div>
+    <button key={item} aria-pressed={item === value} className={`${pill} ${item === value ? 'bg-rose text-white' : 'bg-white text-muted hover:bg-[#f0e4ec]'}`} onClick={() => onChange(item)}>{item}</button>)}</div>
 }
 
 const title30 = 'text-[30px] font-semibold leading-[1.12] tracking-[-.035em]'
@@ -357,7 +357,7 @@ export default function App({ catalog }: { catalog?: ReactNode }) {
     </button>
     content = <>
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-3">
-        <span className="text-[32px] leading-none font-semibold tracking-[-.07em]">zuri</span>
+        <span className="text-[32px] leading-none font-semibold tracking-[-.07em] text-rose">zuri</span>
         <nav aria-label="Account" className="flex max-w-full flex-wrap gap-2">
           <a href="/sign-in" className={outlineButton}>Sign in</a>
           <a href="/create-account" className={primaryButton}>Create account</a>
@@ -373,7 +373,8 @@ export default function App({ catalog }: { catalog?: ReactNode }) {
           <a href="/my-visits" className={softButton}>My Zuri visits</a>
         </nav>
       </div>
-      <h1 className="mt-6 text-[34px] font-semibold leading-[1.13] tracking-[-.025em] sm:mt-8 sm:text-[46px]">A little time.<br />All for you.</h1>
+      <p className="mt-7 text-xs font-semibold tracking-[.16em] text-rose sm:mt-8">YOUR NAIROBI BEAUTY EDIT</p>
+      <h1 className="mt-2 text-[34px] font-semibold leading-[1.15] tracking-[-.035em] sm:text-[42px]">A little time.<br />All for you.</h1>
       <label className="mt-5 flex min-h-12 items-center gap-3 rounded-[20px] bg-white px-4"><Icon file="5a959.svg" /><input value={query} onChange={(e) => setQuery(e.target.value)} type="search" aria-label="Search salons, styles or treatments" placeholder="Salon, style or treatment" className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] placeholder:text-muted" /></label>
       <div className="mt-4"><Tabs value={category} items={['For you', 'Hair', 'Nails', 'Spa']} onChange={setCategory} /></div>
       {catalog}
