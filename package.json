@@ -23,6 +23,7 @@
     "clsx": "^2.1.1",
     "graphql": "^16.8.1",
     "html-react-parser": "^5.2.10",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
     "monaco-editor": "0.55.1",
     "motion": "^15.0.1",
@@ -30,10 +31,12 @@
     "payload": "4.0.0-beta.11",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "24.12.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

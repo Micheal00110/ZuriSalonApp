@@ -121,7 +121,7 @@ export function SplitNav({ items, active }: { items: NavLink[]; active: string }
           onPointerLeave={() => setHover((value) => value === i ? null : value)}
           onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setKeyboard(i) }}
           style={{ transform: `translateX(${offset}px)` }}
-          className={`relative isolate flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12px] font-medium transition-[transform,opacity,color,background-color] duration-300 ease-[cubic-bezier(.2,.75,.3,1)] focus-visible:z-30 focus-visible:outline-rose sm:px-4 sm:text-sm ${i === index ? 'z-20' : 'z-10'} ${selected ? 'bg-rose text-white' : 'text-muted hover:bg-white/70 hover:text-ink'} ${hidden ? 'pointer-events-none opacity-0' : ''}`}>
+          className={`relative isolate flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12px] font-medium transition-[transform,opacity,color,background-color] duration-300 ease-[cubic-bezier(.2,.75,.3,1)] focus-visible:z-30 focus-visible:outline-rose sm:px-4 sm:text-sm ${i === index ? 'z-20' : 'z-10'} ${selected ? 'bg-rose text-white' : 'text-muted hover:bg-white/70 hover:text-ink'} ${hidden ? 'pointer-events-none opacity-0' : ''}`}>
           <img className={`hidden shrink-0 md:block ${selected ? 'brightness-0 invert' : 'opacity-60'}`} src={`/assets/${item.icon}`} alt="" />
           {item.name}
         </a>
