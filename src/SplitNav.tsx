@@ -55,7 +55,7 @@ export function SplitNav({ items, active }: { items: NavLink[]; active: string }
 
   const gaps = items.slice(1).map((_, i) => {
     const bump = (n: number) => Math.max(0, 1 - Math.abs(focus - n))
-    return Math.max(8 * Math.max(bump(i), bump(i + 1)), scrub === null && hover !== Math.round(focus) && (hover === i || hover === i + 1) ? 2 : 0)
+    return 4 + Math.max(6 * Math.max(bump(i), bump(i + 1)), scrub === null && hover !== Math.round(focus) && (hover === i || hover === i + 1) ? 2 : 0)
   })
   const foldedCenter = (metrics.width - 48) / 2
   const at = (clientX: number) => {
@@ -80,7 +80,7 @@ export function SplitNav({ items, active }: { items: NavLink[]; active: string }
   }
 
   return <nav aria-label="Main" className="flex min-w-0 justify-center px-2">
-    <div ref={row} className="relative flex touch-pan-y select-none" onBlur={(event) => {
+    <div ref={row} className="relative flex touch-pan-y select-none rounded-full border border-line bg-[#f6eaf2] p-1" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setKeyboard(null)
     }} onPointerDown={(event) => {
       if (folded || event.button !== 0 || !event.isPrimary) return
@@ -121,12 +121,9 @@ export function SplitNav({ items, active }: { items: NavLink[]; active: string }
           onPointerLeave={() => setHover((value) => value === i ? null : value)}
           onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setKeyboard(i) }}
           style={{ transform: `translateX(${offset}px)` }}
-          className={`relative isolate flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[13px] bg-ink px-2 text-[12px] font-medium transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(.2,.75,.3,1)] focus-visible:z-30 focus-visible:outline-pink-300 sm:px-3 sm:text-sm ${i === index ? 'z-20' : 'z-10'} ${selected ? 'text-white' : 'text-[#ded2dc]'} ${hidden ? 'pointer-events-none opacity-0' : ''}`}>
-          {!folded && gaps[i - 1] < 1 && <span className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-3 bg-ink" />}
-          {!folded && gaps[i] < 1 && <span className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-3 bg-ink" />}
-          <img className="hidden shrink-0 brightness-0 invert md:block" src={`/assets/${item.icon}`} alt="" />
+          className={`relative isolate flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12px] font-medium transition-[transform,opacity,color,background-color] duration-300 ease-[cubic-bezier(.2,.75,.3,1)] focus-visible:z-30 focus-visible:outline-rose sm:px-4 sm:text-sm ${i === index ? 'z-20' : 'z-10'} ${selected ? 'bg-rose text-white' : 'text-muted hover:bg-white/70 hover:text-ink'} ${hidden ? 'pointer-events-none opacity-0' : ''}`}>
+          <img className={`hidden shrink-0 md:block ${selected ? 'brightness-0 invert' : 'opacity-60'}`} src={`/assets/${item.icon}`} alt="" />
           {item.name}
-          <span className={`absolute bottom-1.5 h-0.5 w-3 rounded-full bg-[#f8a6cb] transition-transform ${selected ? 'scale-x-100' : 'scale-x-0'}`} />
         </a>
       })}
       <button type="button" aria-label="Show all links" aria-expanded={!folded} inert={!folded}
@@ -136,7 +133,7 @@ export function SplitNav({ items, active }: { items: NavLink[]; active: string }
           links.current[index]?.focus({ preventScroll: true })
         }}
         style={{ transform: `translateX(${foldedCenter + (metrics.widths[index] ?? 0) / 2 + 4}px)` }}
-        className={`absolute left-0 z-30 grid size-12 place-items-center rounded-[13px] bg-ink text-white transition-[opacity,transform] duration-300 ${folded ? '' : 'pointer-events-none opacity-0'}`}>
+        className={`absolute left-0 z-30 grid size-12 place-items-center rounded-full bg-rose text-white transition-[opacity,transform] duration-300 ${folded ? '' : 'pointer-events-none opacity-0'}`}>
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
       </button>
     </div>

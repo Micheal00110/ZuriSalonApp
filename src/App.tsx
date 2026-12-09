@@ -91,8 +91,8 @@ function Photo({ file, className, alt = '' }: { file: string; className: string;
 }
 
 function Action({ children, onClick, type = 'button', form, pale = false, arrow = '43495.svg' }: { children: ReactNode; onClick?: () => void; type?: 'button' | 'submit'; form?: string; pale?: boolean; arrow?: string }) {
-  return <button type={type} form={form} onClick={onClick} className={`w-full rounded-[26px] p-[3px] text-[15px] font-semibold ${pale ? 'glass-lilac' : 'glass-rose'}`}>
-    <span className="flex min-h-[50px] items-center justify-center gap-[13px] rounded-[23px] border border-white/85 bg-white/30 px-4 py-2 hover:bg-white/45">{children}<Icon file={arrow} /></span>
+  return <button type={type} form={form} onClick={onClick} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose ${pale ? 'bg-[#f6eaf2] text-rose hover:bg-[#efdae8]' : 'bg-rose text-white hover:bg-[#8f2d59]'}`}>
+    {children}<Icon file={arrow} />
   </button>
 }
 
@@ -111,7 +111,7 @@ function Label({ title, children }: { title: string; children: ReactNode }) {
 
 function Tabs({ items, value, onChange }: { items: string[]; value: string; onChange: (item: string) => void }) {
   return <div className="flex flex-wrap gap-2">{items.map((item) =>
-    <button key={item} aria-pressed={item === value} className={`${pill} ${item === value ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-[#f0e4ec]'}`} onClick={() => onChange(item)}>{item}</button>)}</div>
+    <button key={item} aria-pressed={item === value} className={`${pill} ${item === value ? 'bg-rose text-white' : 'bg-white text-muted hover:bg-[#f0e4ec]'}`} onClick={() => onChange(item)}>{item}</button>)}</div>
 }
 
 const title30 = 'text-[30px] font-semibold leading-[1.12] tracking-[-.035em]'
@@ -357,7 +357,7 @@ export default function App({ catalog }: { catalog?: ReactNode }) {
     </button>
     content = <>
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-3">
-        <span className="text-[32px] leading-none font-semibold tracking-[-.07em]">zuri</span>
+        <span className="text-[32px] leading-none font-semibold tracking-[-.07em] text-rose">zuri</span>
         <nav aria-label="Account" className="flex max-w-full flex-wrap gap-2">
           <a href="/sign-in" className={outlineButton}>Sign in</a>
           <a href="/create-account" className={primaryButton}>Create account</a>
@@ -373,55 +373,71 @@ export default function App({ catalog }: { catalog?: ReactNode }) {
           <a href="/my-visits" className={softButton}>My Zuri visits</a>
         </nav>
       </div>
-      <h1 className="mt-6 text-[34px] font-semibold leading-[1.13] tracking-[-.025em] sm:mt-8 sm:text-[46px]">A little time.<br />All for you.</h1>
-      <label className="mt-5 flex min-h-12 items-center gap-3 rounded-[20px] bg-white px-4"><Icon file="5a959.svg" /><input value={query} onChange={(e) => setQuery(e.target.value)} type="search" aria-label="Search salons, styles or treatments" placeholder="Salon, style or treatment" className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] placeholder:text-muted" /></label>
-      <div className="mt-4"><Tabs value={category} items={['For you', 'Hair', 'Nails', 'Spa']} onChange={setCategory} /></div>
-      {catalog}
-      <p className="mt-5 text-sm text-muted"><strong>Explore the demo.</strong> The sample salons, ratings, photos, map pins and bookings below are illustrative.</p>
-      <div className={`mt-5 grid gap-5 ${hasHair ? 'lg:grid-cols-[1.65fr_1fr]' : ''}`}>
-        {hasHair && <article className="relative isolate flex min-h-[270px] flex-col justify-between overflow-hidden rounded-[26px] p-4 sm:min-h-[340px] lg:min-h-[390px]">
-          <Photo file={portrait} alt="Illustrative braided hairstyle" className="absolute inset-0 -z-20 size-full" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-b from-transparent via-transparent to-[#1c0f23]/90" />
-          <span className="self-start rounded-full bg-white/90 px-2.5 py-2 text-[10px] font-semibold tracking-[.09em]">THE NAIROBI EDIT</span>
-          <div className="px-1 pb-0.5 text-white">
-            <h2 className="text-[22px] font-semibold leading-tight sm:text-[28px]">Good hair. Great energy.</h2>
-            <p className="mt-1.5 text-[12px] font-medium">{salon} · {area.split(',')[0]}</p>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2"><p className="text-[12px] font-medium">★ 4.9 · From KSh 1,500</p><button onClick={() => openStudio('amara')} className="flex min-h-11 items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 text-[12px] font-semibold text-ink hover:bg-white">Explore <Icon file="b0a74.svg" /></button></div>
-          </div>
-        </article>}
-        <section className={`min-w-0 ${hasHair ? 'lg:rounded-[26px] lg:bg-[#f5edf2] lg:p-5' : ''}`}>
-          <div className="mb-2 flex items-center justify-between gap-2"><h2 className="text-[19px] font-semibold">{search ? 'Search results' : 'Your next good look'}</h2>{!search && <button className={textAction} onClick={() => { setAll(!all); setCategory('For you') }}>{all ? 'Show less' : 'View all'}</button>}</div>
-          <div className="grid gap-3">
-            {(all || search || category === 'Hair') && hasHair && listing('amara')}
-            {hasNails && listing('nails')}
-            {!hasNails && !hasHair && <p className={`${card} p-4 ${muted}`}>No matches. Try a different search or category.</p>}
-            {!hasNails && hasHair && !all && !search && category !== 'Hair' && <p className={muted}>Explore the featured salon to see available services.</p>}
-          </div>
-        </section>
+      <section aria-label="Discover Nairobi salons" className="relative isolate mt-7 min-h-[340px] overflow-hidden rounded-[30px] bg-[#f4e4ec] px-5 py-6 sm:min-h-[465px] sm:px-8 sm:py-9 lg:min-h-[490px] lg:px-10">
+        <img src="/assets/zuri-hero-portrait.png" alt="A client showing off her long knotless braids" className="pointer-events-none absolute -bottom-[4.5rem] right-[-24%] z-10 w-[145%] max-w-none sm:-bottom-8 sm:right-[18%] sm:w-full sm:max-w-[960px] lg:right-[18%]" />
+        <div className="relative z-20 flex min-h-[220px] max-w-[570px] flex-col items-start justify-start sm:min-h-[385px] sm:justify-center lg:min-h-[410px]">
+          <p className="text-xs font-semibold tracking-[.16em] text-rose">YOUR NAIROBI BEAUTY EDIT</p>
+          <h1 className="mt-3 max-w-[9ch] text-[42px] font-semibold leading-[.99] tracking-[-.055em] text-balance sm:text-[56px] lg:text-[66px]">Find your next good look.</h1>
+        </div>
+        <span className="absolute right-4 bottom-4 z-20 rounded-full bg-white/90 px-3 py-2 text-xs font-semibold text-ink shadow-sm sm:right-6 sm:bottom-6">Made for Nairobi</span>
+      </section>
+      <div className="mt-3 flex flex-col items-start gap-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="max-w-[38ch] text-sm leading-relaxed text-ink sm:text-base">Discover salons that get your style, with clear prices before you book.</p><p className="mt-1 text-xs text-muted">No payment before you pick.</p></div>
+        <a href="#map" className={`${primaryButton} min-h-12 px-5`}>Explore nearby salons <span aria-hidden="true">→</span></a>
       </div>
+      <div className="mt-6 grid gap-4 rounded-[24px] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <label className="flex min-h-12 items-center gap-3 rounded-full border border-line bg-white px-4"><Icon file="5a959.svg" /><input value={query} onChange={(e) => setQuery(e.target.value)} type="search" aria-label="Search salons, styles or treatments" placeholder="Salon, style or treatment" className="min-h-12 min-w-0 flex-1 rounded-full text-sm placeholder:text-muted" /></label>
+        <div><Tabs value={category} items={['For you', 'Hair', 'Nails', 'Spa']} onChange={setCategory} /></div>
+      </div>
+      {catalog}
+      <p className="mt-5 text-sm text-muted"><strong>Explore the demo.</strong> Sample salons, ratings, photos, map pins and bookings are illustrative.</p>
+      <section className="mt-5 rounded-[26px] bg-[#f5edf2] p-4 sm:p-5" aria-labelledby="salon-results-title">
+        <div className="mb-3 flex items-center justify-between gap-2"><h2 id="salon-results-title" className="text-[19px] font-semibold">{search ? 'Search results' : 'Your next good look'}</h2>{!search && <button className={textAction} onClick={() => { setAll(!all); setCategory('For you') }}>{all ? 'Show less' : 'View all'}</button>}</div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(all || search || category === 'Hair') && hasHair && listing('amara')}
+          {hasNails && listing('nails')}
+          {!hasNails && !hasHair && <p className={`${card} p-4 ${muted}`}>No matches. Try a different search or category.</p>}
+          {!hasNails && hasHair && !all && !search && category !== 'Hair' && <p className={muted}>Explore the featured salon to see available services.</p>}
+        </div>
+      </section>
     </>
   } else if (page === 'map') {
     const focusedSalon = mapSalons.find((entry) => entry.id === mapSalon) ?? mapSalons[0]
     content = <>
       <Header title="Nairobi map" back="#discover" right={<a href="#discover" className={headerButton}>List view</a>} />
-      <h1 className={`mt-3 ${title30}`}>Find a salon near you.</h1>
-      <p className={`mt-2 ${muted}`}>Explore Nairobi’s salons and tap a pin to see what’s nearby.</p>
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <SalonMap salons={mapSalons} active={mapSalon} onSelect={setMapSalon} />
-        <section aria-label="Salons on the map" className="min-w-0 rounded-[24px] border border-line bg-[#f5edf2] p-4 sm:p-5">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h2 className={subhead}>On the map</h2><p className={muted}>{mapSalons.length} salons</p></div>
-          <div className="grid gap-2">
-            {mapSalons.map((entry, index) => <button key={entry.id} type="button" onClick={() => setMapSalon(entry.id)} aria-pressed={entry.id === mapSalon}
-              className={`${card} flex min-h-[76px] items-center gap-2.5 border p-2.5 text-left ${entry.id === mapSalon ? 'border-rose' : 'border-transparent hover:border-line'}`}>
-              <Photo file={entry.photo} className="size-[52px] rounded-[13px]" />
-              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold">{entry.name}</span><span className="mt-0.5 block text-sm text-muted">{entry.area.split(',')[0]} · {entry.category}</span></span>
-              <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold ${entry.id === mapSalon ? 'bg-rose text-white' : 'bg-[#f4dfe9] text-rose'}`}>{String(index + 1).padStart(2, '0')}</span>
-            </button>)}
+      <section aria-label="Explore Nairobi salon locations" className="relative isolate mt-4 min-h-[630px] overflow-hidden rounded-[30px] bg-[#e8ede6] sm:min-h-[600px] lg:min-h-[620px]">
+        <div className="absolute inset-0 z-0"><SalonMap salons={mapSalons} active={mapSalon} onSelect={setMapSalon} /></div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-ink/30 via-transparent to-ink/55" />
+        <div className="pointer-events-none relative z-10 flex min-h-[630px] flex-col justify-between p-4 sm:min-h-[600px] sm:p-6 lg:min-h-[620px] lg:p-8">
+          <div className="pointer-events-auto flex items-start justify-between gap-3">
+            <div className="max-w-[min(100%,28rem)] rounded-[24px] bg-white/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
+              <p className="text-xs font-semibold tracking-[.14em] text-rose">NAIROBI, KENYA · {mapSalons.length} SALONS</p>
+              <h1 className="mt-2 max-w-[17ch] text-[28px] font-semibold leading-tight tracking-[-.04em] text-ink text-balance sm:text-[34px]">Find a good place for your next good look.</h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted">Tap a pin or salon card to explore the neighborhood.</p>
+            </div>
+            <span className="hidden rounded-full bg-white/95 px-4 py-2.5 text-sm font-semibold text-ink shadow-lg backdrop-blur sm:inline-flex">Drag to explore</span>
           </div>
-          <div className="mt-4"><Action onClick={() => openStudio(focusedSalon.id)}>View {focusedSalon.name}</Action></div>
-          <a className={`${textAction} mt-1`} target="_blank" rel="noopener noreferrer" href={`https://www.openstreetmap.org/?mlat=${focusedSalon.lat}&mlon=${focusedSalon.lon}#map=15/${focusedSalon.lat}/${focusedSalon.lon}`}>Open area in OpenStreetMap</a>
-        </section>
-      </div>
+          <div className="pointer-events-auto flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-end">
+            <article className="flex max-w-xl items-center gap-3 rounded-[24px] bg-white/95 p-3 shadow-xl backdrop-blur-md sm:gap-4 sm:p-4">
+              <Photo file={focusedSalon.photo} alt="" className="size-[76px] rounded-[18px] sm:size-[90px]" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold tracking-[.08em] text-rose">SALON NEAR YOU</p>
+                <h2 className="mt-1 break-words text-base font-semibold leading-tight text-ink sm:text-lg">{focusedSalon.name}</h2>
+                <p className="mt-1 text-sm text-muted">{focusedSalon.area.split(',')[0]} · {focusedSalon.category}</p>
+                <button onClick={() => openStudio(focusedSalon.id)} className={`${primaryButton} mt-3 min-h-10 px-4 text-sm`}>View salon <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+            <div className="flex gap-2 overflow-x-auto rounded-[24px] bg-white/90 p-2 shadow-xl backdrop-blur-md sm:max-w-xl sm:p-2.5" aria-label="Choose a salon">
+              {mapSalons.map((entry) => <button key={entry.id} type="button" onClick={() => setMapSalon(entry.id)} aria-pressed={entry.id === mapSalon}
+                className={`flex min-w-[190px] items-center gap-2.5 rounded-[18px] p-2 text-left transition-colors ${entry.id === mapSalon ? 'bg-[#f4e4ec]' : 'hover:bg-canvas'}`}>
+                <Photo file={entry.photo} alt="" className="size-12 rounded-[14px]" />
+                <span className="min-w-0"><span className="block break-words text-sm font-semibold text-ink">{entry.name}</span><span className="mt-0.5 block text-xs text-muted">{entry.area.split(',')[0]}</span></span>
+              </button>)}
+            </div>
+          </div>
+        </div>
+      </section>
+      <p className="mt-3 text-xs text-muted">Approximate neighborhood pins · Map data © OpenStreetMap contributors</p>
     </>
   } else if (page === 'studio') {
     content = <>
