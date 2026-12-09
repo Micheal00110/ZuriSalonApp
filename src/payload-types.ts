@@ -304,6 +304,15 @@ export interface User {
   id: number;
   inviteCode?: string | null;
   invitedByCode?: string | null;
+  /**
+   * Services the client is interested in.
+   */
+  serviceInterests?: ('Hair' | 'Nails' | 'Spa')[] | null;
+  phone?: string | null;
+  /**
+   * The client explicitly agreed to be contacted by phone.
+   */
+  phoneContactConsent?: boolean | null;
   invitedBy?: (number | null) | User;
   createdBy?:
     | ({
@@ -996,6 +1005,9 @@ export interface TagsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   inviteCode?: T;
   invitedByCode?: T;
+  serviceInterests?: T;
+  phone?: T;
+  phoneContactConsent?: T;
   invitedBy?: T;
   createdBy?: T;
   updatedBy?: T;

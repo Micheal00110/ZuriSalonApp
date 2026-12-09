@@ -50,6 +50,7 @@ export function AccountForm({ mode = 'login', returnTo = '/my-visits' }: { mode?
   const [showPassword, setShowPassword] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [phoneOptIn, setPhoneOptIn] = useState(false)
   const router = useRouter()
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -59,7 +60,15 @@ export function AccountForm({ mode = 'login', returnTo = '/my-visits' }: { mode?
     try {
       const response = await fetch('/zuri/session', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ intent: mode, email: data.get('email'), password: data.get('password'), invite: data.get('invite') }),
+        body: JSON.stringify({
+          intent: mode,
+          email: data.get('email'),
+          password: data.get('password'),
+          invite: data.get('invite'),
+          serviceInterests: register ? data.getAll('serviceInterests') : [],
+          phoneContactConsent: register && phoneOptIn,
+          phone: register && phoneOptIn ? data.get('phone') : undefined,
+        }),
       })
       const result = await response.json()
       if (!response.ok) setError(result.error ?? 'Please try again.')
@@ -79,7 +88,27 @@ export function AccountForm({ mode = 'login', returnTo = '/my-visits' }: { mode?
         </div>
         {register && <p id="zuri-password-hint" className="text-sm text-muted">Use at least 8 characters.</p>}
       </div>
-      {register && <label className="grid gap-1 text-sm">Invitation code (optional)<input className={fieldClass} name="invite" maxLength={36} /></label>}
+      {register && <>
+        <fieldset className="grid gap-2">
+          <legend className="text-sm font-medium">What services interest you? <span className="font-normal text-muted">(optional)</span></legend>
+          <div className="flex flex-wrap gap-2">
+            {['Hair', 'Nails', 'Spa'].map((interest) => <label key={interest} className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 text-sm">
+              <input type="checkbox" name="serviceInterests" value={interest} className="size-4 accent-rose" />{interest}
+            </label>)}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="text-sm font-medium">Phone contact <span className="font-normal text-muted">(optional)</span></legend>
+          <label className="flex items-start gap-2 text-sm leading-relaxed">
+            <input type="checkbox" checked={phoneOptIn} onChange={(event) => setPhoneOptIn(event.target.checked)} className="mt-1 size-4 accent-rose" />
+            <span>I agree to be contacted by phone about my Zuri account and services.</span>
+          </label>
+          {phoneOptIn && <label className="grid gap-1.5 text-sm font-medium">Phone number
+            <input className={fieldClass} type="tel" name="phone" autoComplete="tel" placeholder="+254712345678" required maxLength={16} pattern="\+[1-9][0-9]{7,14}" />
+          </label>}
+        </fieldset>
+        <label className="grid gap-1 text-sm">Invitation code (optional)<input className={fieldClass} name="invite" maxLength={36} /></label>
+      </>}
     </>}
     <button className={signedIn ? outlineButton : `${buttonClass} mt-2 w-full`} disabled={pending}>{pending ? 'Please wait…' : signedIn ? 'Sign out' : register ? 'Create account' : 'Sign in'}</button>
     <p role="status" className="text-sm text-rose empty:hidden">{error}</p>

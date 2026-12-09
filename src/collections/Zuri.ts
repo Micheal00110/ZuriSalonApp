@@ -36,16 +36,25 @@ export const Users: CollectionConfig = {
   fields: [
     { name: 'inviteCode', type: 'text', unique: true, access: { create: deny, update: deny } },
     { name: 'invitedByCode', type: 'text', access: { read: deny, update: deny }, admin: { hidden: true } },
+    { name: 'serviceInterests', type: 'select', hasMany: true, options: ['Hair', 'Nails', 'Spa'], admin: { description: 'Services the client is interested in.' } },
+    { name: 'phone', type: 'text', maxLength: 16, validate: (value: unknown) => !value || (typeof value === 'string' && /^\+[1-9]\d{7,14}$/.test(value)) || 'Use an international phone number, such as +254712345678.' },
+    { name: 'phoneContactConsent', type: 'checkbox', defaultValue: false, admin: { description: 'The client explicitly agreed to be contacted by phone.' } },
     rel('invitedBy', 'users', { required: false, index: true, access: { ...internalField, read: ({ req }: { req: PayloadRequest }) => Reflect.get(req.context, inviteLookup) === true } }),
   ],
   hooks: { beforeChange: [async ({ data, operation, req }) => {
     if (operation !== 'create') return data
     const { invitedByCode, ...rest } = data
-    if (!invitedByCode) return { ...rest, inviteCode: randomUUID() }
+    const interests = Array.isArray(rest.serviceInterests) ? rest.serviceInterests : []
+    if (interests.some((interest: unknown) => !['Hair', 'Nails', 'Spa'].includes(String(interest)))) return fail('Choose valid service interests.')
+    const hasPhoneConsent = rest.phoneContactConsent === true
+    const phone = typeof rest.phone === 'string' ? rest.phone.trim() : ''
+    if (hasPhoneConsent && !/^\+[1-9]\d{7,14}$/.test(phone)) return fail('Enter a valid international phone number to opt in to phone contact.')
+    const profile = { ...rest, ...(hasPhoneConsent ? { phone, phoneContactConsent: true } : { phone: null, phoneContactConsent: false }) }
+    if (!invitedByCode) return { ...profile, inviteCode: randomUUID() }
     if (typeof invitedByCode !== 'string' || !/^[0-9a-f-]{36}$/.test(invitedByCode)) return fail('That invitation code is invalid.')
     const { docs } = await req.payload.find({ collection: 'users', context: inviteContext(), overrideAccess: false, where: { inviteCode: { equals: invitedByCode } }, depth: 0, select: {}, limit: 1 })
     if (!docs[0]) return fail('That invitation code is invalid.')
-    return { ...rest, inviteCode: randomUUID(), invitedBy: docs[0].id }
+    return { ...profile, inviteCode: randomUUID(), invitedBy: docs[0].id }
   }] },
 }
 
